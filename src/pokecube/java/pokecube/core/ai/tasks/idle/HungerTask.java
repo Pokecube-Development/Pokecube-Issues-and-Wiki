@@ -133,7 +133,7 @@ public class HungerTask extends BaseIdleTask
     public static int TICKRATE = 20;
     public static int BAITRATE = 20;
 
-    public static float HEALRATE = 0.0025f; // Rate of healing, as fraction of max health per hunger tick.
+    public static float HEALRATE = 0.001f; // Rate of healing, as fraction of max health per hunger tick.
 
     public static float EATTHRESHOLD = 0.75f;
     public static float HUNTTHRESHOLD = 0.60f;
@@ -433,11 +433,9 @@ public class HungerTask extends BaseIdleTask
             float H = pokemob.getHealth();
             if (H < maxH)
             {
-                HEALRATE = 0.0025f;
                 final float dh = Math.max(HEALRATE, maxH * HEALRATE);
                 final float toHeal = H + dh;
                 pokemob.setHealth(Math.min(toHeal, maxH));
-                System.out.println("Healing " + pokemob.getDisplayName().getString() + " by " + dh + " to " + pokemob.getHealth());
             }
         }
     }
