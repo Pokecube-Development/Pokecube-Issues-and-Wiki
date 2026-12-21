@@ -387,7 +387,7 @@ public class Tools
         final IPokemob mob = PokemobCaps.getPokemobFor(target);
         if (mob != null)
         {
-            pwr *= (int) Tools.getAttackEfficiency(attack.getType(user), mob.getType1(), mob.getType2());
+            pwr = Math.round(Tools.getAttackEfficiency(attack.getType(user), mob.getType1(), mob.getType2()) * pwr);
             if (mob.getAbility() != null)
             {
                 MoveApplication test = new MoveApplication(attack, user, target);
