@@ -34,7 +34,7 @@ public class Retaliate extends BaseAgroTask
         final Brain<?> brain = _trainer.getBrain();
         if (!brain.hasMemoryValue(MemoryModuleType.HURT_BY_ENTITY)) return false;
         var battle = Battle.getBattle(_trainer);
-        if (battle == Battle.getBattle(target)) return false;
+        if (battle != null && battle == Battle.getBattle(target)) return false;
         return brain.getMemory(MemoryModuleType.HURT_BY_ENTITY).get() == target;
     }
 
