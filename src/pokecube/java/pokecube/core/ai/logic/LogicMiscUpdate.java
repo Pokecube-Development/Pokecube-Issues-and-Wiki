@@ -148,17 +148,6 @@ public class LogicMiscUpdate extends LogicBase
                 if (usingMoveThisTick) combatTimer = 10;
                     // Otherwise, if we had attacked before, reset attributes next cycle
                 else if (usedMoveSinceResetAttr) PokecubeAttributes.resetToEntry(this.pokemob);
-                    // Finally otherwise apply the healing
-                else if (PokecubeCore.getConfig().outOfCombatHealing)
-                {
-                    float health = this.pokemob.getHealth();
-                    final float max = this.pokemob.getMaxHealth();
-                    if (health < max && health > 0)
-                    {
-                        health = Math.min(max, health + max / 16);
-                        this.pokemob.setHealth(health);
-                    }
-                }
             }
         }
         /*

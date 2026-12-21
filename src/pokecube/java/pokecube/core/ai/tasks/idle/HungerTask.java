@@ -132,7 +132,8 @@ public class HungerTask extends BaseIdleTask
 
     public static int TICKRATE = 20;
     public static int BAITRATE = 20;
-    public static int HEALRATE = 10;
+
+    public static float HEALRATE = 0.025f; // Rate of healing, as fraction of max health per hunger tick.
 
     public static float EATTHRESHOLD = 0.75f;
     public static float HUNTTHRESHOLD = 0.60f;
@@ -337,16 +338,17 @@ public class HungerTask extends BaseIdleTask
     {
         var pokemob = PokemobCaps.getPokemobFor(entity);
         this.v.set(entity);
-        final int hungerTicks = HungerTask.TICKRATE;
         final Random rand = new Random(pokemob.getRNGValue());
-        boolean isHungerTick = entity.tickCount % BAITRATE == rand.nextInt(BAITRATE);
+        boolean isBaitTick = entity.tickCount % BAITRATE == rand.nextInt(BAITRATE);
+        boolean isHungerTick = entity.tickCount % TICKRATE == rand.nextInt(TICKRATE);
+        boolean isHungry = this.hitThreshold(HungerTask.EATTHRESHOLD);
 
         label:
         {   // Check if we should go after bait.
-            if(isHungerTick) this.checkBait(level, pokemob);
+            if(isBaitTick) this.checkBait(level, pokemob);
 
             // Do not run this if not really hungry
-            if (!this.hitThreshold(HungerTask.EATTHRESHOLD)) break label;
+            if (!isHungry) break label;
 
             // Check if we are hunting or should be
             // Reset hunting status if we are not actually hungry
@@ -359,10 +361,6 @@ public class HungerTask extends BaseIdleTask
         // Check if we should go to sleep instead.
         this.checkSleep(pokemob);
 
-        final int cur = entity.tickCount / hungerTicks;
-
-        // Hunting could have reset the threshold here, so return now if that is the case.
-        if (!this.hitThreshold(HungerTask.EATTHRESHOLD)) return;
         /*
          * Check the various hunger types if it is hunting. And if so, refresh
          * the hunger time counter.
@@ -374,7 +372,7 @@ public class HungerTask extends BaseIdleTask
 
         // Check own inventory for berries to eat, and then if the mob is
         // allowed to, collect berries if none to eat.
-        if (this.hitThreshold(HungerTask.EATTHRESHOLD) && !this.checkInventory(pokemob))
+        if (isHungry && !this.checkInventory(pokemob))
         {
             // Pokemobs set to stay can collect berries, or wild ones,
             boolean wildOrStay = pokemob.getGeneralState(GeneralStates.STAYING) || pokemob.getOwnerId() == null;
@@ -425,12 +423,21 @@ public class HungerTask extends BaseIdleTask
         if (hunger != hungerTime) pokemob.setHungerTime(hunger);
 
         // Regenerate health if out of battle.
-        if (!BrainUtils.hasAttackTarget(entity) && pokemob.getHealth() > 0 && pokemob.getHungerCooldown() < 0
-                && pokemob.getHungerTime() < 0 && cur % HEALRATE == rand.nextInt(HEALRATE))
+        if (PokecubeCore.getConfig().outOfCombatHealing 
+                && !isHungry
+                && !BrainUtils.hasAttackTarget(entity) 
+                && pokemob.getHealth() > 0
+            )
         {
-            final float dh = Math.max(1, pokemob.getMaxHealth() * 0.05f);
-            final float toHeal = pokemob.getHealth() + dh;
-            pokemob.setHealth(Math.min(toHeal, pokemob.getMaxHealth()));
+            float maxH = pokemob.getMaxHealth();
+            float H = pokemob.getHealth();
+            if (H < maxH)
+            {
+                final float dh = Math.max(HEALRATE, maxH * HEALRATE);
+                final float toHeal = H + dh;
+                pokemob.setHealth(Math.min(toHeal, maxH));
+                System.out.println("Healing " + pokemob.getDisplayName().getString() + " by " + dh + " to " + pokemob.getHealth());
+            }
         }
     }
 
