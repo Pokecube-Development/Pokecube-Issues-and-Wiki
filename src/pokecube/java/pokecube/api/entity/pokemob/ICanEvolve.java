@@ -131,7 +131,7 @@ public interface ICanEvolve extends IHasEntry, IHasOwner
             select_from.sort(null);
         }
         data = select_from.getFirst();
-        evol = data.evolution;
+        evol = data.evolution.getForGender(thisMob.getSexe());
 
         if (evol == null) return false;
         EvolveEvent evt = new EvolveEvent.Pre(thisMob, evol, data);
@@ -328,7 +328,7 @@ public interface ICanEvolve extends IHasEntry, IHasOwner
                 this.setEntity(mob, true);
 
                 // Set permanent entry
-                speciesGene.setEntry(newEntry);
+                speciesGene.setEntry(newEntry.getForGender(thisMob.getSexe()));
                 // sync these separately, as often are linked to the Tameable itself
                 if(ownerE!=null) this.setOwner(ownerE);
                 else this.setOwner(owner);
