@@ -95,6 +95,7 @@ public class EntityPokemobEgg extends AgeableMob
     public UUID getMotherId()
     {
         var egg = PokemobCaps.getEggContents(getMainHandItem());
+        if(egg == null) return null;
         String s = egg.getMotherId();
         if (!s.equals(motherCacheS))
         {
