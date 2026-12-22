@@ -223,6 +223,7 @@ public class TrainerSpawnHandler
         int dist = Math.min(PokecubeCore.getConfig().maxSpawnRadius, Config.instance.trainerBox);
         Vector3 v = TrainerSpawnHandler.getRandomSpawningPointNearEntity(w, p, dist);
         if (v == null) return;
+        if (v.distToEntity(p) < PokecubeCore.getConfig().minSpawnRadius) return;
         if (v.y <= w.getMinBuildHeight() || v.y >= w.getMaxBuildHeight()) return;
         if (!SpawnHandler.checkNoSpawnerInArea(w, v.intX(), v.intY(), v.intZ())) return;
         final int count = TrainerTracker.countTrainers(w, v, PokecubeAdv.config.trainerBox);
