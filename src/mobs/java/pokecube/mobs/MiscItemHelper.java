@@ -90,7 +90,7 @@ public class MiscItemHelper
                 { 0, 0, 0, 10, 0, 0 }, stack, pokemob);
             if (ItemList.is(ResourceLocation.parse("pokecube:vit_zinc"), stack))
                 return MiscItemHelper.applyEVs(new byte[]
-                { 0, 10, 0, 0, 10, 0 }, stack, pokemob);
+                { 0, 0, 0, 0, 10, 0 }, stack, pokemob);
             if (ItemList.is(ResourceLocation.parse("pokecube:vit_carbos"), stack))
                 return MiscItemHelper.applyEVs(new byte[]
                 { 0, 0, 0, 0, 0, 10 }, stack, pokemob);
