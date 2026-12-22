@@ -320,6 +320,11 @@ public class Moves extends ListPage<LineEntry>
                     this.moveOffsets[i][2] = 0;
                 }
             if (oldIndex == -1) return false;
+            if (oldIndex == 4 && (index == -1 || index == 4))
+            {
+                oldIndex = 10;
+                index = 9;
+            }
             if (index != oldIndex && index != -1)
             {
                 this.parent.pokemob.exchangeMoves(oldIndex, index);
